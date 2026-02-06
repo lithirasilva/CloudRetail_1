@@ -1,0 +1,10 @@
+{
+  "CORSRules": [
+    {
+      "AllowedHeaders": ["*"],
+      "AllowedMethods": ["GET", "HEAD"],
+      "AllowedOrigins": ["https://dnvv6gc711n1q.cloudfront.net", "http://localhost:3000"],
+      "ExposeHeaders": []
+    }
+  ]
+}

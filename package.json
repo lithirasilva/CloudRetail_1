@@ -1,0 +1,27 @@
+{
+  "name": "cloudretail",
+  "private": true,
+  "scripts": {
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js --forceExit",
+    "test:load": "node scripts/load-test.js",
+    "rds:test": "node scripts/test-rds-connection.js",
+    "rds:migrate": "node scripts/migrate-to-rds.js",
+    "check:local": "node scripts/check-local-api.js",
+    "get-token": "node scripts/get-cognito-token.js"
+  },
+  "dependencies": {
+    "pg": "^8.11.3",
+    "@aws-sdk/client-cognito-identity-provider": "^3.980.0",
+    "@aws-sdk/client-dynamodb": "^3.980.0",
+    "@aws-sdk/lib-dynamodb": "^3.980.0",
+    "axios": "^1.13.4",
+    "framer-motion": "^12.29.2",
+    "jwt-decode": "^4.0.0",
+    "lucide-react": "^0.563.0",
+    "recharts": "^3.7.0",
+    "tailwindcss": "^4.1.18"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}

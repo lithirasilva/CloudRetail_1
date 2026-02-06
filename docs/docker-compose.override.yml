@@ -1,0 +1,10 @@
+services:
+  auth-service:
+    environment:
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@cloudretail-db.ch8qwac8k0e2.ap-south-1.rds.amazonaws.com:5432/cloudretail
+  product-service:
+    environment:
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@cloudretail-db.ch8qwac8k0e2.ap-south-1.rds.amazonaws.com:5432/cloudretail
+  order-service:
+    environment:
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@cloudretail-db.ch8qwac8k0e2.ap-south-1.rds.amazonaws.com:5432/cloudretail

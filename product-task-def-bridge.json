@@ -1,0 +1,41 @@
+{
+  "family": "product-service",
+  "networkMode": "bridge",
+  "containerDefinitions": [
+    {
+      "name": "product",
+      "image": "124355678488.dkr.ecr.ap-south-1.amazonaws.com/product-service:latest",
+      "cpu": 256,
+      "memory": 512,
+      "portMappings": [
+        {
+          "containerPort": 3002,
+          "hostPort": 0,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "COGNITO_USER_POOL_ID",
+          "value": "ap-south-1_5Io9lnRib"
+        },
+        {
+          "name": "DATABASE_URL",
+          "value": "postgresql://cloudretail:cloudretail123@cloudretail-db.ch8qwac8k0e2.ap-south-1.rds.amazonaws.com:5432/cloudretail"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/product-service",
+          "awslogs-create-group": "true",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ],
+  "requiresCompatibilities": ["EC2"],
+  "executionRoleArn": "arn:aws:iam::124355678488:role/ecsTaskExecutionRole"
+}

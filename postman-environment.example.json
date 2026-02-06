@@ -1,0 +1,12 @@
+{
+  "id": "cloudretail-env",
+  "name": "CloudRetail Local",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "type": "default", "enabled": true },
+    { "key": "userToken", "value": "", "type": "secret", "enabled": true },
+    { "key": "adminToken", "value": "", "type": "secret", "enabled": true },
+    { "key": "orderId", "value": "", "type": "default", "enabled": true },
+    { "key": "productId", "value": "1", "type": "default", "enabled": true }
+  ],
+  "_postman_variable_scope": "environment"
+}

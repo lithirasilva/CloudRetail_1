@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+build/
+dist/
+*.log
+.DS_Store
+postman-results.json
+postman-environment.json

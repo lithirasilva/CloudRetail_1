@@ -1,0 +1,36 @@
+# Example override file for RDS
+# Copy this to docker-compose.override.yml and update with your RDS endpoint
+# This allows you to keep Docker Postgres for local dev and switch to RDS when needed
+
+services:
+  # Comment out postgres service to use RDS instead
+  # postgres:
+  #   image: postgres:15-alpine
+  #   ...
+
+  auth-service:
+    environment:
+      # Replace with your RDS endpoint
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@cloudretail-db.xxxxx.ap-south-1.rds.amazonaws.com:5432/cloudretail
+    # Remove depends_on postgres when using RDS
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
+
+  product-service:
+    environment:
+      # Replace with your RDS endpoint
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@cloudretail-db.xxxxx.ap-south-1.rds.amazonaws.com:5432/cloudretail
+    # Remove depends_on postgres when using RDS
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy
+
+  order-service:
+    environment:
+      # Replace with your RDS endpoint
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@cloudretail-db.xxxxx.ap-south-1.rds.amazonaws.com:5432/cloudretail
+    # Remove depends_on postgres when using RDS
+    # depends_on:
+    #   postgres:
+    #     condition: service_healthy

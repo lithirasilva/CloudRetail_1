@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: cloudretail
+      POSTGRES_PASSWORD: cloudretail123
+      POSTGRES_DB: cloudretail
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudretail"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+
+  auth-service:
+    build:
+      context: ./auth-service
+    environment:
+      - PORT=3001
+      - JWT_SECRET=supersecret123
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@postgres:5432/cloudretail
+      - COGNITO_USER_POOL_ID=ap-south-1_5Io9lnRib
+      - COGNITO_REGION=ap-south-1
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  product-service:
+    build:
+      context: ./product-service
+    environment:
+      - PORT=3002
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@postgres:5432/cloudretail
+      - COGNITO_USER_POOL_ID=ap-south-1_5Io9lnRib
+      - COGNITO_REGION=ap-south-1
+    ports:
+      - "3002:3002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  order-service:
+    build:
+      context: ./order-service
+    environment:
+      - PORT=3003
+      - JWT_SECRET=supersecret123
+      - PRODUCT_SERVICE_URL=http://product-service:3002
+      - DATABASE_URL=postgresql://cloudretail:cloudretail123@postgres:5432/cloudretail
+      - COGNITO_USER_POOL_ID=ap-south-1_5Io9lnRib
+      - COGNITO_REGION=ap-south-1
+    ports:
+      - "3003:3003"
+    depends_on:
+      product-service:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

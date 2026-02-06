@@ -1,0 +1,52 @@
+{
+    "family": "order-service",
+    "executionRoleArn": "arn:aws:iam::124355678488:role/ecsTaskExecutionRole",
+    "networkMode": "awsvpc",
+    "containerDefinitions": [
+        {
+            "name": "order",
+            "image": "124355678488.dkr.ecr.ap-south-1.amazonaws.com/order-service:latest",
+            "cpu": 0,
+            "portMappings": [
+                {
+                    "containerPort": 3003,
+                    "hostPort": 3003,
+                    "protocol": "tcp",
+                    "name": "order-3003-tcp",
+                    "appProtocol": "http"
+                }
+            ],
+            "essential": true,
+            "environment": [
+                {
+                    "name": "DATABASE_URL",
+                    "value": "postgresql://cloudretail:cloudretail123@cloudretail-db.ch8qwac8k0e2.ap-south-1.rds.amazonaws.com:5432/cloudretail"
+                },
+                {
+                    "name": "COGNITO_USER_POOL_ID",
+                    "value": "ap-south-1_5Io9lnRib"
+                },
+                {
+                    "name": "COGNITO_JWKS",
+                    "value": "{\"keys\":[{\"alg\":\"RS256\",\"e\":\"AQAB\",\"kid\":\"tAMyMWYtpRtDfJGNqiYR1WNUdENrK3DpSkX6T02WGVw=\",\"kty\":\"RSA\",\"n\":\"zt-Q2QKJYw8ZzefTDDNTI5kQ9Quf9IbNZSutmOaQT56wu9CGt97NDb-SCMJTnDLu01ePu1GLENEa3HUfZt5PgT3tOmRW3CZdK9-4ES6-rwMGmLTLUQQJDqUrVMY8eDiAUDQ6fy-FIBT7IEvyd3T7NFRVpTz6DWsCs_qGFYWn9chENE_Xku80CYBFVWQBbe0oBGwQt2L_DFXnl_5JtNp0X2cOcsp-cqMfiIfcEOl2dTMmpfUS2Npl7D0crjpm9jucQ-4SguK1PwQveCBKuxoKsmId4LRbJDx_mDY6gFAitK3wEfGz655SIwCpuVeS0I6ESLahhid0ORnEDhfv1Pn4Cw\",\"use\":\"sig\"},{\"alg\":\"RS256\",\"e\":\"AQAB\",\"kid\":\"iwiOLzRdSFXPyGhiToPf7iQmWvQQOHxzPOSdTh53aDk=\",\"kty\":\"RSA\",\"n\":\"sej1M-hTbC44eUaHo8EFFYo17vAI2S18-CKvp6m2xoecLyFO40yzyNjVFr2HHs-8L3ruoCOBHShyPmcBm637A0jyybNmp8JUp4xyhjbox8_-DWf52BL5V9EywPPixENyIpr0FLSN_sCI-cEzp9N6AVPsOG3Zl4TRooGlTkpSyBfGsd2Bfi0W_hAHx0T35uxTVYeR2lI_yBD9XT1G6rtYIk6tv1xpfTkmA4TogcFYpdTqLpSKKeGt3ujc4a9-uOozhAFHPzfk4sWwsmRftNZvjmttZE13bKr3DIavOBFXRXgRNJecoW6L05v-iyc96B--8aE7xTMR4qHcnSGKNfucWw\",\"use\":\"sig\"}]}"
+                },
+                {
+                    "name": "ORDER_EVENT_WEBHOOK",
+                    "value": "https://3wcpqxgw3i3abmbarhyqc34kra0htnoo.lambda-url.ap-south-1.on.aws/"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/order-service",
+                    "awslogs-create-group": "true",
+                    "awslogs-region": "ap-south-1",
+                    "awslogs-stream-prefix": "ecs"
+                }
+            }
+        }
+    ],
+    "requiresCompatibilities": ["EC2"],
+    "cpu": "256",
+    "memory": "512"
+}

@@ -1,0 +1,42 @@
+# Run without PostgreSQL (in-memory fallback) - use when postgres pull fails
+services:
+  api-gateway:
+    build:
+      context: ./api-gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - auth-service
+      - product-service
+      - order-service
+
+  auth-service:
+    build:
+      context: ./auth-service
+    environment:
+      - PORT=3001
+      - JWT_SECRET=supersecret123
+    ports:
+      - "3001:3001"
+
+  product-service:
+    build:
+      context: ./product-service
+    environment:
+      - PORT=3002
+    ports:
+      - "3002:3002"
+
+  order-service:
+    build:
+      context: ./order-service
+    environment:
+      - PORT=3003
+      - JWT_SECRET=supersecret123
+      - PRODUCT_SERVICE_URL=http://product-service:3002
+      - COGNITO_USER_POOL_ID=ap-south-1_5Io9lnRib
+      - COGNITO_REGION=ap-south-1
+    ports:
+      - "3003:3003"
+    depends_on:
+      - product-service

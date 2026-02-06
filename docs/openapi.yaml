@@ -1,0 +1,345 @@
+openapi: 3.0.3
+info:
+  title: CloudRetail API
+  description: Microservices e-commerce API (via gateway on port 8080)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local gateway
+
+paths:
+  /auth/login:
+    post:
+      summary: Login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+        '401':
+          description: Invalid credentials
+
+  /auth/health:
+    get:
+      summary: Auth service health
+      tags: [Auth]
+      responses:
+        '200':
+          description: OK
+
+  /auth/admin/users:
+    get:
+      summary: List users (admin only)
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    username: { type: string }
+        '401':
+          description: Missing token
+        '403':
+          description: Admin access required
+
+  /products/products:
+    get:
+      summary: List products
+      tags: [Products]
+      responses:
+        '200':
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: integer }
+                    name: { type: string }
+                    price: { type: number }
+    post:
+      summary: Create product (admin only)
+      tags: [Products]
+      security:
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, price]
+              properties:
+                name: { type: string }
+                price: { type: number }
+                category: { type: string }
+                description: { type: string }
+                stock: { type: integer }
+      responses:
+        '201':
+          description: Created
+        '401':
+          description: Missing token
+        '403':
+          description: Admin required
+
+  /products/products/{id}:
+    get:
+      summary: Get product by ID
+      tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Product
+        '404':
+          description: Not found
+    put:
+      summary: Update product (admin only)
+      tags: [Products]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                price: { type: number }
+                category: { type: string }
+                description: { type: string }
+                stock: { type: integer }
+      responses:
+        '200':
+          description: Updated
+        '401':
+          description: Missing token
+        '403':
+          description: Admin required
+        '404':
+          description: Not found
+    delete:
+      summary: Delete product (admin only)
+      tags: [Products]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Deleted
+        '401':
+          description: Missing token
+        '403':
+          description: Admin required
+        '404':
+          description: Not found
+
+  /products/categories:
+    get:
+      summary: List categories
+      tags: [Products]
+      responses:
+        '200':
+          description: Category list
+
+  /orders/orders:
+    post:
+      summary: Create order (requires auth)
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: integer }
+                quantity: { type: integer, default: 1 }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId: { type: string }
+                  product: { $ref: '#/components/schemas/Product' }
+                  quantity: { type: integer }
+                  user: { type: string }
+                  status: { type: string }
+        '401':
+          description: Missing token
+        '403':
+          description: Invalid token
+        '400':
+          description: Product not available
+    get:
+      summary: List user orders (requires auth)
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Order list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+
+  /orders/orders/{id}:
+    get:
+      summary: Get order by ID (requires auth)
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Not found
+        '403':
+          description: Forbidden
+
+  /orders/orders/{id}/cancel:
+    post:
+      summary: Request order cancellation (customer, CONFIRMED only)
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Cancelled or already cancelled
+        '401':
+          description: Missing token
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+
+  /orders/orders/admin/all:
+    get:
+      summary: List all orders (admin only)
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '401':
+          description: Missing token
+        '403':
+          description: Admin required
+
+  /orders/orders/{id}/status:
+    patch:
+      summary: Update order status (admin only)
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string }
+      responses:
+        '200':
+          description: Updated
+        '401':
+          description: Missing token
+        '403':
+          description: Admin required
+        '404':
+          description: Not found
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        price: { type: number }
+    Order:
+      type: object
+      properties:
+        orderId: { type: string }
+        product: { $ref: '#/components/schemas/Product' }
+        quantity: { type: integer }
+        user: { type: string }
+        status: { type: string }
